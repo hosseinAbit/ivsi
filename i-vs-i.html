@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I vs I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #181818;
+    --surface2: #202020;
+    --border: #2a2a2a;
+    --border-light: #333333;
+    --text: #f0ece4;
+    --text-secondary: #b0a898;
+    --muted: #6a6460;
+    --accent: #d4aa6e;
+    --accent-soft: #a07840;
+    --accent-glow: rgba(212,170,110,0.12);
+    --danger: #c0504a;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.2rem 4rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 60%, rgba(212,170,110,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 25%, rgba(192,80,74,0.04) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── INTRO ─── */
+  .intro {
+    text-align: center;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(5rem, 18vw, 8.5rem);
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 0.15em;
+  }
+
+  .intro-title .vs {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .intro-tagline {
+    font-size: 0.72rem;
+    letter-spacing: 0.38em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 3.5rem;
+    font-weight: 300;
+  }
+
+  .intro-body {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 2;
+    font-weight: 300;
+    margin-bottom: 3rem;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    background: transparent;
+    border: 1px solid var(--accent-soft);
+    color: var(--accent);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.22em;
+    padding: 0.95rem 2.8rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.28s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.28s ease;
+    z-index: -1;
+  }
+
+  .btn:hover {
+    color: #0e0e0e;
+    border-color: var(--accent);
+  }
+
+  .btn:hover::after { transform: scaleX(1); }
+
+  .btn-ghost {
+    border-color: var(--border-light);
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 0.8rem 2rem;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+  .btn-ghost::after { background: var(--surface2); }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* ─── PROGRESS ─── */
+  .progress-wrap {
+    margin-bottom: 2.8rem;
+  }
+
+  .progress-track {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 0.6rem;
+  }
+
+  .progress-seg {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    transition: background 0.4s ease;
+  }
+
+  .progress-seg.done { background: var(--accent-soft); }
+  .progress-seg.active { background: var(--accent); }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .progress-phase {
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .progress-count {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-feature-settings: "tnum";
+  }
+
+  /* ─── PHASE HEADER ─── */
+  .phase-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+
+  .phase-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* ─── QUESTION ─── */
+  .question-wrap {
+    animation: fadeUp 0.45s ease both;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    line-height: 2;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 2.8rem;
+    font-weight: 300;
+    min-height: 5rem;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .choice {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    padding: 1.15rem 1.6rem;
+    cursor: pointer;
+    text-align: right;
+    line-height: 1.7;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice::before {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.22s ease;
+  }
+
+  .choice:hover {
+    background: var(--surface2);
+    border-color: var(--border-light);
+    color: var(--white);
+  }
+
+  .choice:hover::before { transform: scaleY(1); }
+
+  .choice.selected {
+    background: #1c1810;
+    border-color: var(--accent);
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  .choice.selected::before { transform: scaleY(1); }
+
+  .choice.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* ─── REWARDS ─── */
+  .rewards-wrap {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .rewards-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--muted);
+    text-align: center;
+    font-style: italic;
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .reward-card {
+    border: 1px solid var(--border);
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+    background: var(--surface);
+  }
+
+  .reward-card:hover { border-color: var(--border-light); }
+
+  .reward-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 1.1rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: color 0.2s ease;
+  }
+
+  .reward-toggle:hover { color: var(--text); }
+
+  .reward-icon {
+    font-size: 1.1rem;
+    color: var(--accent);
+    transition: transform 0.3s ease;
+    line-height: 1;
+  }
+
+  .reward-card.open .reward-icon { transform: rotate(45deg); }
+
+  .reward-body {
+    display: none;
+    padding: 1.3rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.97rem;
+    line-height: 2;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  .reward-card.open .reward-body {
+    display: block;
+    animation: fadeUp 0.35s ease both;
+  }
+
+  .reward-card.final .reward-body {
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 2.1;
+  }
+
+  .reward-card.final {
+    border-color: var(--accent-soft);
+    background: #141210;
+  }
+
+  /* ─── END ─── */
+  .end-wrap {
+    text-align: center;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .end-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 0.2em;
+  }
+
+  .end-title .vs { color: var(--accent); font-style: italic; }
+
+  .end-sub {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+
+  .end-line {
+    width: 36px;
+    height: 1px;
+    background: var(--accent-soft);
+    margin: 2rem auto;
+  }
+
+  .end-note {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 2;
+    font-weight: 300;
+    max-width: 360px;
+    margin: 0 auto 2.5rem;
+  }
+
+  /* ─── SIGNATURE ─── */
+  .signature {
+    position: fixed;
+    bottom: 1.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.6rem;
+    color: #2e2e2e;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 300;
+    white-space: nowrap;
+    z-index: 100;
+    transition: color 0.3s;
+    user-select: none;
+  }
+
+  .signature:hover { color: var(--muted); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<div class="signature">designed by Abit</div>
+
+<script>
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+
+const PHASES = [
+  { id: 1, name: "من و دیگری" },
+  { id: 2, name: "من و جهان"  },
+  { id: 3, name: "من و ایده"  }
+];
+
+const QUESTIONS = {
+  1: [
+    {
+      q: "یه عکس گرفتی که خودت عاشقشی.پست کردی، هیچ‌کس محل نداد. چند روز بعد .",
+      a: "پاکش می‌کنم",
+      b: "ولش می‌کنم، مال خودمه",
+      // A = برون‌گرا  B = درون‌گرا
+      scoreA: { outer: 2 }, scoreB: { inner: 2 }
+    },
+    {
+      q: "یه دوست قدیمی داری که دیگه آدم مشترکی باهاش نداری. نه دعوا، نه اتفاق — فقط دور شدید. زنگ می‌زنه.",
+      a: "جواب می‌دم",
+      b: "می‌ذارم زنگ بخوره ",
+      scoreA: { outer: 2 }, scoreB: { inner: 2 }
+    },
+    {
+      q: "یه نفر که برات مهمه یه کار کرده و نظرت رو می‌خواد. کارش ضعیفه، ولی زحمت کشیده.",
+      a: "صادقانه می‌گم ریدی",
+      b: "یه چیز خوب توش پیدا می‌کنم میگم",
+      scoreA: { independent: 2 }, scoreB: { ideological: 1 }
+    },
+    {
+      q: "می‌دونی یه تصمیم درسته. ولی اگه بگیریش، آدم‌هایی که دوستشون داری ناراحت می‌شن.",
+      a: "تصمیم رو می‌گیرم برام مهم نیست",
+      b: "صبر می‌کنم موقعیت بهتر",
+      scoreA: { independent: 2 }, scoreB: { ideological: 1 }
+    },
+    {
+      q: "یه سفر پیش اومده — نه برنامه، نه هتل، نه مقصد مشخص. فقط یه بلیط و یه آدم آشنا که دعوتت کرده.",
+      a: "می‌رم",
+      b: "میگم هفته دیگه با برنامه",
+      scoreA: { flexible: 2 }, scoreB: { structured: 2 }
+    }
+  ],
+  2: [
+    {
+      q: "یه ماشین زمان داری، فقط یه بار کار می‌کنه. کجا می‌ری؟",
+      a: "برمی‌گردم گذشته ، کار دارم",
+      b: "می‌رم ببینم آینده چی شده",
+      scoreA: { structured: 1 }, scoreB: { flexible: 2 }
+    },
+    {
+      q: "یه هوش مصنوعی می‌تونه یه کاری رو که برات مهمه، بهتر از تو انجام بده. بهش می‌دی؟",
+      a: "آره، نتیجه مهمه",
+      b: "نه، خودم انجامش میدم",
+      scoreA: { flexible: 2 }, scoreB: { structured: 2 }
+    },
+    {
+      q: "داری توی خیابون می‌ری، یه غریبه چیزی از جیبش افتاده و نفهمیده. عجله داری.",
+      a: "می‌ایستم، صداش می‌کنم",
+      b: "می‌رم، یکی دیگه می‌گه",
+      scoreA: { outer: 2 }, scoreB: { inner: 1 }
+    },
+    {
+      q: "یه عادتی داری که می‌دونی داره اذیتت می‌کنه. خودتم قبول داری.",
+      a: " باهاش کنار میام",
+      b: "نمیتونم کنار بیام ، اذیت میشم",
+      scoreA: { independent: 2 }, scoreB: { ideological: 1 }
+    },
+    {
+      q: "یه اتفاق بدی برای یه نفر افتاده. نه مقصری هست، نه کسی کاری کرده — فقط بدشانسی آورده.",
+      a: "یه جایی باید جبران بشه و میشه مطمئنم",
+      b: "دنیا همینه دیگه (تخمی)، جبرانی در کار نیست",
+      scoreA: { independent: 2 }, scoreB: { ideological: 2 }
+    }
+  ],
+  3: [
+    {
+      q: "توی یه جمع نشستی، همه یه چیزی رو قبول دارن که تو قبول نداری. کسی هم از تو نپرسیده.",
+      a: "ساکت می‌مونم",
+      b: "نظر خودم رو با دلیل بیان میکنم ",
+      scoreA: { ideological: 2 }, scoreB: { independent: 2 }
+    },
+    {
+      q: "یه باوری داری که سال‌هاست باهاته. یکی می‌پرسه از کجا و چرا بهش رسیدی؟ .",
+      a: "جواب منطقی دارم",
+      b: "تا حالا اینطوری بهش فکر نکردم",
+      scoreA: { independent: 2 }, scoreB: { ideological: 2 }
+    },
+    {
+      q: "داری با یه نفر حرف می‌زنی. یه دلیل محکم میاره که نظرت رو زیر سوال می‌بره.",
+      a: "اگه منطقی باشه، نظرم عوض می‌شه",
+      b: "می‌شنوم، ولی باید بیشتر فکر کنم",
+      scoreA: { independent: 2 }, scoreB: { flexible: 1 }
+    },
+    {
+      q: "یه ایده می‌شنوی که اولین حست اینه که ازش بدت میاد. اولین کاری که می‌کنی چیه؟",
+      a: "دنبال ایراداتش می‌گردم",
+      b: "می‌پرسم این ایده از کجا اومده",
+      scoreA: { ideological: 2 }, scoreB: { independent: 2 }
+    },
+    {
+      q: "الان، توی این لحظه — یه چیزی هست که بدون هیچ شکی بهش مطمئنی؟",
+      a: "آره، هست و تغییر نخواهد کرد",
+      b: "صادقانه؟ نه به هیچ باوری مطمئن نیستم",
+      scoreA: { ideological: 1 }, scoreB: { independent: 2 }
+    }
+  ]
+};
+
+/* ── Phase rewards ── */
+const PHASE_REWARDS = {
+  1: {
+    inner_independent: {
+      r1: "آدمی هستی که خیلی چیزا رو توی خودت نگه می‌داری — نه از ترس، برای غرورت.",
+      r2: "یه جور آرامش توته که آدم‌های کمی دارن. وقتی حرف می‌زنی معمولاً ارزش شنیدن داره — نه به خاطر اینکه زیاد حرف می‌زنی، به خاطر اینکه کلمات مناسب انتخاب میکنی."
+    },
+    inner_ideological: {
+      r1: "یه چارچوب ساختی دور خودت که فکر می‌کنی محافظته — ولی بیشتر زندانته تا محافظ، سلام زندونی :) .",
+      r2: "وفاداریت به چیزایی که باور داری، یه چیز کمیابه. آدم‌هایی که می‌مونن توی زندگیت احتمالاً همین رو توت می‌بینن."
+    },
+    outer_independent: {
+      r1: "گاهی اونقدر می‌خوای همه چیز درست باشه که فراموش می‌کنی بعضی چیزا درست شدنی نیست خودتو خسته میکنی فقط.",
+      r2: "یه جور قابل اتکا بودن توته که نادره. آدم‌ها بهت تکیه می‌کنن — حتی اونایی که به زبون نمیارن."
+    },
+    outer_ideological: {
+      r1: "خیلی از چیزایی که مطمئنی بهشون، از محیطت قرض گرفتی — نه از تجربه‌ات و این خوب نیست عزیزم.",
+      r2: "یه انرژی اجتماعی داری که آدم‌ها رو جمع می‌کنه. این رو دست کم نگیر."
+    }
+  },
+  2: {
+    flexible_independent: {
+      r1: "گاهی اونقدر با همه چیز کنار میای که خودت گم می‌شی ، یکم به فکر خودت باش.",
+      r2: "یه ذهن کنجکاو و یه قلب باز داری — این ترکیب کم گیر میاد. ازش استفاده کن."
+    },
+    flexible_ideological: {
+      r1: "دوست داری فکر کنی که باز و آزادی — ولی یه سری درا رو هیچ‌وقت باز نکردی و نمیکنی با این وضع.",
+      r2: "گرمایی داری که آدم‌ها رو می‌کشه سمتت. مشکل اینه که گاهی خودت نمی‌دونی چرا، ولی من میدونم ، کرم دارم بهت نمیگم ."
+    },
+    structured_independent: {
+      r1: "نظم توی ذهنته — ولی گاهی این نظم، سرعت و خلاقیتت رو می‌گیره.",
+      r2: "دنیا رو با یه چشم تیز می‌بینی. این مهارت نادریه که خیلی‌ها ندارن، مراقب چشمات باش."
+    },
+    structured_ideological: {
+      r1: "خیلی چیزا رو قبل از اینکه تموم بشن، قضاوت کردی، یکم صبر کن بعد قضاوت کن حداقل.",
+      r2: "یه ثبات توته که آدم‌ها بهش اتکا می‌کنن. شاید خودت ندونی، ولی هستی."
+    }
+  },
+  3: {
+    independent: {
+      r1: "فکر می‌کنی همیشه از اول خودت به نتیجه رسیدی — ولی گاهی فقط زودتر تصمیم گرفتی همین ، ای ادم زرنگ .",
+      r2: "یه جرأتی داری که آدم‌های کمی دارن: می‌تونی نظرت رو عوض کنی بدون اینکه احساس شکست کنی، همینجوری بمون ."
+    },
+    ideological: {
+      r1: "یه سری سوالا رو هیچ‌وقت نپرسیدی — چون از جوابشون مطمئن بودی ، ولی هیچ اطمینانی نیست بپرس همیشه.",
+      r2: "یه پایداری توته که ارزش داره. فقط باید بدونی کِی داری محکم می‌ایستی، کِی گیر کردی، الان یکم گیری پیش به سوی تغییر."
+    }
+  }
+};
+
+/* ── Final rewards ── */
+const FINAL_REWARDS = {
+  independent_inner: "سه مرحله رفتی، هر بار از درون تصمیم گرفتی — بدون اینکه خیلی نگران بقیه باشی. این یه جور قدرته که خیلی‌ها ندارن. ولی یه چیزی هست که شاید نبینیش: آدم‌هایی که دوستت دارن، گاهی احساس می‌کنن به دیوار می‌خورن. نه به خاطر اینکه بدی — به خاطر اینکه اونقدر کامل به نظر می‌رسی که جایی برای ورود نمی‌ذاری، یادت نره هیشکی کامل نیست.",
+  independent_outer: "انتخاب‌هات نشون داد که هم با آدم‌ها راحتی، هم به فکر خودت. این ترکیب نادره — ولی یه تله داره. گاهی اونقدر می‌خوای هم خودت باشی هم همه رو راضی نگه داری که وسطش گم می‌شی. یه جایی باید انتخاب کنی — و معمولاً اون لحظه سخت‌ترین لحظه‌ته، بمیرم برات .",
+  ideological_structured: "یه نظم توی ذهنته که بهش افتخار می‌کنی. و حق داری — خیلی‌ها این نظم رو ندارن. ولی سه مرحله که گذشت، یه چیزی دیدیم: بعضی سوال‌ها رو قبل از اینکه تموم بشن جواب دادی. این یعنی یه جایی از قبل تصمیم گرفته بودی. لنگر خوبه — ولی باید بدونی کِی داری لنگر می‌ندازی، کِی داری غرق می‌شی، توصیه صبر پیشه کردن دارم برات  تو زندگی.",
+  ideological_flexible: "یه تناقض جالب توی انتخاب‌هات بود — از یه طرف باز به نظر می‌رسی، از طرف دیگه یه سری چیزا رو هیچ‌وقت زیر سوال نبردی. این دو تا با هم جمع نمی‌شن — یا اون بازبودن واقعیه، یا این اطمینان. یکیشون پوشش دیگریه. فقط خودت می‌دونی کدوم. اگه نمیدونی نتیجه رو با یکی از مدل های هوش مصنوعی در میون بذار."
+};
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let state = {
+  screen: 'intro',   // intro | question | phaseReward | end
+  phase: 1,
+  qIndex: 0,
+  scores: { inner: 0, outer: 0, independent: 0, ideological: 0, flexible: 0, structured: 0 },
+  phaseScores: { 1: {}, 2: {}, 3: {} },
+  phaseRewards: {},  // { 1: {r1,r2}, 2: {r1,r2}, 3: {r1,r2,r3} }
+};
+
+/* ══════════════════════════════════════
+   SCORING HELPERS
+══════════════════════════════════════ */
+function addScores(obj) {
+  Object.entries(obj).forEach(([k, v]) => { state.scores[k] = (state.scores[k] || 0) + v; });
+}
+
+function getPhaseKey(phase) {
+  if (phase === 1) {
+    const social = state.phaseScores[1].outer > state.phaseScores[1].inner ? 'outer' : 'inner';
+    const think  = state.phaseScores[1].independent > state.phaseScores[1].ideological ? 'independent' : 'ideological';
+    return `${social}_${think}`;
+  }
+  if (phase === 2) {
+    const adapt  = state.phaseScores[2].flexible > state.phaseScores[2].structured ? 'flexible' : 'structured';
+    const think  = state.phaseScores[2].independent > state.phaseScores[2].ideological ? 'independent' : 'ideological';
+    return `${adapt}_${think}`;
+  }
+  if (phase === 3) {
+    return state.phaseScores[3].independent > state.phaseScores[3].ideological ? 'independent' : 'ideological';
+  }
+}
+
+function getFinalKey() {
+  const think  = state.scores.independent > state.scores.ideological ? 'independent' : 'ideological';
+  const social = state.scores.outer > state.scores.inner ? 'outer' : 'inner';
+  const adapt  = state.scores.flexible > state.scores.structured ? 'flexible' : 'structured';
+
+  if (think === 'independent' && social === 'inner') return 'independent_inner';
+  if (think === 'independent' && social === 'outer') return 'independent_outer';
+  if (think === 'ideological' && adapt === 'structured') return 'ideological_structured';
+  return 'ideological_flexible';
+}
+
+/* ══════════════════════════════════════
+   RENDER
+══════════════════════════════════════ */
+const app = document.getElementById('app');
+
+function render() {
+  if (state.screen === 'intro')       renderIntro();
+  else if (state.screen === 'question')    renderQuestion();
+  else if (state.screen === 'phaseReward') renderPhaseReward();
+  else if (state.screen === 'end')         renderEnd();
+}
+
+/* ── INTRO ── */
+function renderIntro() {
+  app.innerHTML = `
+    <div class="intro">
+      <div class="intro-title">I <span class="vs">vs</span> I</div>
+      <div class="intro-tagline">سه مرحله &nbsp;·&nbsp; پانزده انتخاب &nbsp;·&nbsp; یک آینه</div>
+      <p class="intro-body">
+        هیچ جواب درست یا غلطی وجود نداره.<br>
+        ، کاملا امنه و شخصی فقط واقعی انتخاب کن. همین.
+      </p>
+      <button class="btn" onclick="startGame()">شروع</button>
+    </div>`;
+}
+
+/* ── QUESTION ── */
+function renderQuestion() {
+  const total = 15;
+  const current = (state.phase - 1) * 5 + state.qIndex;
+  const segs = Array.from({length: total}, (_, i) => {
+    let cls = 'progress-seg';
+    if (i < current) cls += ' done';
+    else if (i === current) cls += ' active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  const ph = PHASES[state.phase - 1];
+  const q  = QUESTIONS[state.phase][state.qIndex];
+
+  app.innerHTML = `
+    <div class="question-wrap">
+      <div class="progress-wrap">
+        <div class="progress-track">${segs}</div>
+        <div class="progress-info">
+          <span class="progress-phase">مرحله ${state.phase} از ۳ — ${ph.name}</span>
+          <span class="progress-count">${state.qIndex + 1} / ۵</span>
+        </div>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="choices">
+        <button class="choice" id="cA" onclick="choose('A')">${q.a}</button>
+        <button class="choice" id="cB" onclick="choose('B')">${q.b}</button>
+      </div>
+    </div>`;
+}
+
+/* ── PHASE REWARD ── */
+function renderPhaseReward() {
+  const ph = state.phase - 1; // reward for completed phase
+  const rewards = state.phaseRewards[ph];
+  const isLast = ph === 3;
+
+  let boxes = `
+    <div class="reward-card" id="rc1">
+      <button class="reward-toggle" onclick="toggleCard('rc1')">
+        <span>🎁 &nbsp; جایزه اول</span>
+        <span class="reward-icon">+</span>
+      </button>
+      <div class="reward-body">${rewards.r1}</div>
+    </div>
+    <div class="reward-card" id="rc2">
+      <button class="reward-toggle" onclick="toggleCard('rc2')">
+        <span>🎁 &nbsp; جایزه دوم</span>
+        <span class="reward-icon">+</span>
+      </button>
+      <div class="reward-body">${rewards.r2}</div>
+    </div>`;
+
+  if (isLast && rewards.r3) {
+    boxes += `
+      <div class="reward-card final" id="rc3">
+        <button class="reward-toggle" onclick="toggleCard('rc3')">
+          <span>🎁 &nbsp; جایزه ویژه</span>
+          <span class="reward-icon">+</span>
+        </button>
+        <div class="reward-body">${rewards.r3}</div>
+      </div>`;
+  }
+
+  const nextLabel = isLast ? 'پایان' : `مرحله ${state.phase} ←`;
+
+  app.innerHTML = `
+    <div class="rewards-wrap">
+      <p class="rewards-heading">جوایز مرحله ${ph}</p>
+      ${boxes}
+      <button class="btn-ghost btn" onclick="nextPhase()">${nextLabel}</button>
+    </div>`;
+}
+
+/* ── END ── */
+function renderEnd() {
+  app.innerHTML = `
+    <div class="end-wrap">
+      <div class="end-title">I <span class="vs">vs</span> I</div>
+      <div class="end-sub">تمام شد</div>
+      <div class="end-line"></div>
+      <p class="end-note">
+        آنچه انتخاب کردی،<br>آنچه هستی بود.<br>نه آنچه فکر می‌کردی هستی.
+      </p>
+      <div class="end-line"></div>
+      <a href="https://t.me/abittech" target="_blank" class="btn" style="display:inline-block;text-decoration:none;">کانال تلگرام</a>
+    </div>`;
+}
+
+/* ══════════════════════════════════════
+   ACTIONS
+══════════════════════════════════════ */
+function startGame() {
+  state = {
+    screen: 'question',
+    phase: 1,
+    qIndex: 0,
+    scores: { inner:0, outer:0, independent:0, ideological:0, flexible:0, structured:0 },
+    phaseScores: { 1:{inner:0,outer:0,independent:0,ideological:0,flexible:0,structured:0},
+                   2:{inner:0,outer:0,independent:0,ideological:0,flexible:0,structured:0},
+                   3:{inner:0,outer:0,independent:0,ideological:0,flexible:0,structured:0} },
+    phaseRewards: {}
+  };
+  render();
+}
+
+function restartGame() { startGame(); }
+
+function choose(choice) {
+  const q = QUESTIONS[state.phase][state.qIndex];
+  const scores = choice === 'A' ? q.scoreA : q.scoreB;
+
+  // visual
+  document.getElementById('c' + choice).classList.add('selected');
+  document.getElementById(choice === 'A' ? 'cB' : 'cA').classList.add('disabled');
+
+  // score
+  Object.entries(scores).forEach(([k, v]) => {
+    state.scores[k] = (state.scores[k] || 0) + v;
+    state.phaseScores[state.phase][k] = (state.phaseScores[state.phase][k] || 0) + v;
+  });
+
+  setTimeout(() => {
+    state.qIndex++;
+    if (state.qIndex >= 5) {
+      buildPhaseReward(state.phase);
+      state.phase++;
+      state.screen = 'phaseReward';
+    } else {
+      state.screen = 'question';
+    }
+    render();
+  }, 480);
+}
+
+function buildPhaseReward(phase) {
+  const key = getPhaseKey(phase);
+  const pool = PHASE_REWARDS[phase];
+  const data = pool[key] || Object.values(pool)[0];
+
+  if (phase === 3) {
+    const finalKey = getFinalKey();
+    state.phaseRewards[phase] = {
+      r1: data.r1,
+      r2: data.r2,
+      r3: FINAL_REWARDS[finalKey] || FINAL_REWARDS['independent_inner']
+    };
+  } else {
+    state.phaseRewards[phase] = { r1: data.r1, r2: data.r2 };
+  }
+}
+
+function nextPhase() {
+  if (state.phase > 3) {
+    state.screen = 'end';
+  } else {
+    state.qIndex = 0;
+    state.screen = 'question';
+  }
+  render();
+}
+
+function toggleCard(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ══════════════════════════════════════
+   BOOT
+══════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>
